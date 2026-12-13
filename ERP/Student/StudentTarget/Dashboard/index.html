@@ -1309,6 +1309,37 @@ body.sidebar-hidden .sidebar{
 @media print{.topbar,.sidebar,footer,.dash-filtercell,.dash-printcell{display:none!important}[class~="layout"]{display:block!important}[class~="content"]{padding:0!important}.dash-headgrid{display:block}.dash-headbox{border:0;padding:0}.dash-scroll{overflow:visible}.dash-table{min-width:0}body{background:#fff!important}}
 
 </style>
+<style>
+
+.course-multi{position:relative;min-width:0}
+.course-multi .multi-button{width:100%;height:34px;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.course-multi .multi-menu{z-index:1065;min-width:320px;max-width:min(520px,calc(100vw - 32px))}
+.course-multi .multi-options{max-height:260px;overflow-y:auto}
+.course-multi .multi-option{white-space:normal;line-height:1.35}
+.course-multi.is-disabled .multi-button{cursor:not-allowed;opacity:.65;background:#eee}
+.course-cell{min-width:210px;text-align:left!important;white-space:normal}
+.course-count{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 8px;border:1px solid #cfcfcf;border-radius:3px;background:#f7f7f7;color:#333;font-weight:700;cursor:help}
+.course-count-popup{display:none;position:absolute;z-index:1080;left:0;bottom:calc(100% + 8px);width:max-content;min-width:260px;max-width:min(420px,calc(100vw - 36px));padding:9px 11px;border:1px solid #bbb;border-radius:4px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);color:#333;font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal}
+.course-count-popup:after{content:"";position:absolute;top:100%;left:16px;border:6px solid transparent;border-top-color:#bbb}
+.course-count:hover .course-count-popup,.course-count:focus .course-count-popup{display:block}
+.course-context{margin:0 0 12px;padding:10px 12px;border:1px solid #d9d9d9;border-left:4px solid #4338ca;background:#f8f8ff;line-height:1.45}
+.course-context strong{color:#2f1031}
+
+.dash-scroll{overflow-x:hidden}
+.dash-table{width:100%;min-width:0!important;table-layout:fixed}
+.dash-table th,.dash-table td{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.dash-table th:nth-child(1),.dash-table td:nth-child(1){width:15%}
+.dash-table th:nth-child(2),.dash-table td:nth-child(2){width:6%}
+.dash-table th:nth-child(3),.dash-table td:nth-child(3){width:10%}
+.dash-table th:nth-child(4),.dash-table td:nth-child(4){width:8%}
+.dash-table th:nth-child(5),.dash-table td:nth-child(5){width:10%}
+.dash-table th:nth-child(6),.dash-table td:nth-child(6){width:24%}
+.dash-table th:nth-child(7),.dash-table td:nth-child(7){width:21%}
+.dash-table th:nth-child(8),.dash-table td:nth-child(8){width:6%}
+.dash-table .course-cell{min-width:0;text-align:center!important}
+@media(max-width:900px){.dash-headgrid{grid-template-columns:1fr}.dash-title{grid-column:1;grid-row:1}.dash-filtercell.filters{grid-column:1;grid-row:2;grid-template-columns:1fr}.dash-printcell{grid-column:1;grid-row:3;text-align:left}.dash-table{font-size:10px}.dash-table th,.dash-table td{padding:6px 3px!important}}
+
+</style>
 </head>
 <body>
 
@@ -1366,10 +1397,7 @@ body.sidebar-hidden .sidebar{
    <h3 id="pageChangesModalLabel">এই পেইজে যা নতুন পরিবর্তন/আপডেট করা হয়েছে</h3>
    <button class="btn" id="copyPageChanges" type="button">Copy</button>
   </div>
-  <div class="page-changes-body" id="pageChangesContent">
-   <p><strong>Student &gt; Student Target-এর চারটি মেনুতে নতুন যে আপডেট করতে হবে:</strong></p>
-   <ol><li><strong>একই sidebar navigation</strong> — Dashboard, Target Entry, Manage Target ও Achievement Report প্রতিটি পেইজের বাম sidebar-এ একই ক্রমে থাকবে; বর্তমান মেনু active থাকবে এবং অন্য যেকোনো মেনুতে সরাসরি যাওয়া যাবে।</li></ol>
-  </div>
+  <div class="page-changes-body" id="pageChangesContent"></div>
   <div class="page-changes-footer"><button class="btn btn-primary" type="button" data-close-page-changes>Close</button></div>
  </div>
 </div>
@@ -1447,5 +1475,17 @@ document.getElementById('pageChangesModal').addEventListener('click',function(ev
 
 })();
 </script>
+
+<script>
+(function(){
+'use strict';
+var COURSE_MAP={"11 APO 2027":["HSC'28 1st Year Prime Batch [Combo] With Books","HSC'28 1st Year Prime Batch [Combo] Without Books","HSC'28 1st Year Prime Batch [Online]","HSC'28 1st Year Pioneer Batch [Combo] With Books"],"SSC MT 2027":["SSC Model Test (for Science)","Dakhil Model Test (for Science)","Dakhil Model Test (for General)","SSC Model Test (for Arts & Commerce)"],"11 AP 2027":["HSC'28 1st Year Progressive Batch [Offline]","HSC'28 1st Year Progressive Batch Service"],"Primary BPP 2026":["11 Academic Free Class","12 Academic Free Class","Cadet College Vorti Shomvabona Porikkha 2026","Class 10 Pioneer Batch [Offline With Books]"],"HSC FRCO 2027":["Cadet College Vorti Shomvabona Porikkha 2027","HSC'28 1st Year Progressive Batch [Offline]","HSC'28 1st Year Progressive Batch Service","Engineering Full Course 2027 [Offline]"],"VAP KHA 2027":["Varsity 'KHA' & Guccho Full Course 2027 [Offline]","Varsity 'KHA' Offline Exam Batch 2026 (With MQB)"],"MAP 2027":["Medical & Dental Full Course 2027 [Offline]","Medical Offline Exam Batch 2026 (With MQB)"]};
+function esc(value){return String(value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+function popup(names){return '<span class="course-count" tabindex="0" aria-label="'+names.length+' courses; focus or hover to view names">'+names.length+'<span class="course-count-popup" role="tooltip">'+names.map(function(name,index){return (index+1)+'. '+esc(name);}).join('<br>')+'</span></span>';}
+function decorate(){document.querySelectorAll('.dash-table').forEach(function(table){var head=table.tHead&&table.tHead.rows[0];if(head&&!head.querySelector('.course-head')){var th=document.createElement('th');th.className='course-head';th.textContent='Course';head.insertBefore(th,head.cells[1]);}table.querySelectorAll('tbody tr').forEach(function(row){if(row.querySelector('.course-cell'))return;var code=row.cells[0].textContent.trim(),names=COURSE_MAP[code]||['Program Level (Legacy)'],cell=row.insertCell(1);cell.className='course-cell';cell.innerHTML=popup(names);cell.dataset.courses=names.join('||');row.querySelectorAll('a[href]').forEach(function(link){var url=new URL(link.getAttribute('href'),window.location.href);url.searchParams.set('courses',names.join('||'));link.setAttribute('href',url.pathname.split('/').pop()+'?'+url.searchParams.toString());});});});}
+new MutationObserver(decorate).observe(document.getElementById('branchResults'),{childList:true,subtree:true});decorate();window.__coursewiseDashboard={courseMap:COURSE_MAP};
+})();
+</script>
+
 </body>
 </html>

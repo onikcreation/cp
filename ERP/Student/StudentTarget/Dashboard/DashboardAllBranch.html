@@ -1401,5 +1401,10 @@ renderReport();
 initCommon();
 })();
 </script>
+
+<script>
+(function(){var value=new URLSearchParams(window.location.search).get('courses')||'Program Level (Legacy)',names=value.split('||').filter(Boolean),meta=document.getElementById('reportMeta');if(meta){var p=document.createElement('p');p.innerHTML='<strong>Course'+(names.length===1?'':'s')+':</strong> '+names.join(', ');var button=meta.querySelector('.report-print');meta.insertBefore(p,button||null);}})();
+</script>
+
 </body>
 </html>

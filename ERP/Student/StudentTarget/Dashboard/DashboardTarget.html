@@ -1332,6 +1332,7 @@ body.sidebar-hidden .sidebar{
       <label for="targetOrganization">Organization</label><select class="target-control" id="targetOrganization" disabled></select>
       <label for="targetProgram">Program</label><select class="target-control" id="targetProgram" disabled></select>
       <label for="targetSession">Session</label><select class="target-control" id="targetSession" disabled></select>
+      <label for="targetCourses">Course</label><select class="target-control" id="targetCourses" multiple disabled></select>
       <label for="targetBranch">Branch</label><select class="target-control" id="targetBranch" disabled></select>
       <label for="targetTitle">Target Title</label><input class="target-control" id="targetTitle" type="text" disabled>
       <label for="centralTarget">Central target</label><input class="target-control" id="centralTarget" type="text" disabled>
@@ -1411,5 +1412,10 @@ initTarget();
 initCommon();
 })();
 </script>
+
+<script>
+(function(){var value=new URLSearchParams(window.location.search).get('courses')||'Program Level (Legacy)',names=value.split('||').filter(Boolean),field=document.getElementById('targetCourses');if(field){field.innerHTML=names.map(function(name){var option=document.createElement('option');option.textContent=name;option.selected=true;return option.outerHTML;}).join('');field.size=Math.min(Math.max(names.length,2),5);}})();
+</script>
+
 </body>
 </html>
