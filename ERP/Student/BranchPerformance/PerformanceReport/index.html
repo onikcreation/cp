@@ -1273,10 +1273,16 @@ body.sidebar-hidden .sidebar{
 .report-intro small{display:block;font-size:15px}
 .btn-print{position:absolute;right:0;top:0;background:#8ccf91;color:#fff;border:1px solid #80c985}
 .btn-print:hover{background:#77bf7c;color:#fff}
-.performance-filters{grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.75fr) minmax(0,.75fr) minmax(0,1.3fr) 100px;align-items:end;gap:14px 20px}
+.performance-filters{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:16px 20px}
+.performance-filters>.field{grid-column:span 3}
+.performance-filters>.field:nth-child(n+5){grid-column:span 4}
+.performance-filters .mentor-select{width:100%;height:34px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;color:#333;padding:0 10px;font:inherit}
+.mentor-report-group>h3{margin:0 0 10px;padding:7px 12px;background:#eef0f5;color:#2f1031;font-size:14px}
 .performance-filters .field{display:block;min-width:0}
 .performance-filters .field>label{display:block;margin-bottom:5px;text-align:left}
-.performance-filters .view-field .btn{width:100%;height:34px}
+#reportForm .form-actions{justify-content:center;flex-direction:row}
+#reportForm .form-actions .btn{min-width:100px;height:34px}
+#reportForm #exportBtn[hidden]{display:none!important}
 .performance-filters .multi-button,
 .performance-filters .multi-button:hover,
 .performance-filters .multi.open .multi-button{background:#fff;border-color:#d9d9d9;box-shadow:none}
@@ -1285,6 +1291,8 @@ body.sidebar-hidden .sidebar{
 #reportPanel .panel-body{padding:14px 15px 18px}
 .branch-block{margin:0 0 20px}
 .branch-name{display:table;min-width:150px;max-width:100%;margin:0 auto 8px;padding:5px 16px;border:1px solid #d9d3f0;border-radius:4px;background:#eeeaf8;color:#2f1031;text-align:center;font-size:13px;font-weight:700}
+.branch-data-note{margin:6px 0 0;color:#555;font-size:12px}
+#reportPanel .performance-table th.org-column{width:110px}
 .performance-table-scroll{overflow-x:auto;max-width:100%}
 .performance-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:12px}
 .performance-table th,.performance-table td{height:auto;min-width:0;border:1px solid #dfe6ee;background:transparent;text-align:center;padding:3px 6px;white-space:normal}
@@ -1298,8 +1306,10 @@ body.sidebar-hidden .sidebar{
 #reportPanel .performance-table tbody tr.program-row>td.best{background:#e2f4e8;color:#173b29;font-weight:700;box-shadow:inset 0 0 0 1px #8bc5a0}
 #reportPanel .performance-table td.no-data{color:#9199a5}
 .performance-empty{text-align:center;padding:25px;color:#777}
-@media(max-width:1200px){.performance-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-filters .view-field{align-self:end}}
+@media(max-width:1200px){.performance-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-filters>.field:nth-child(n){grid-column:auto}}
 @media(max-width:760px){.report-intro{justify-content:flex-start;text-align:left;padding-right:0;flex-wrap:wrap;gap:10px}.btn-print{position:static;margin-left:auto}.performance-filters{display:grid;grid-template-columns:minmax(0,1fr)}.performance-table{min-width:650px}}
+@media screen{.performance-table{min-width:var(--report-table-min-width,0px)}}
+@media screen and (max-width:760px){.performance-table{min-width:max(650px,var(--report-table-min-width,0px))}}
 @media print{.topbar,.sidebar,.breadcrumb,#filterPanel,.page-changes-head,.page-changes-footer{display:none!important}.layout,main[class="content"]{display:block!important;margin:0!important;padding:0!important;width:100%!important}#reportPanel{display:block!important;border:0!important}#reportPanel .panel-body{display:block!important}.branch-block{break-inside:avoid}#reportPanel .performance-table,#reportPanel .branch-name{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -1378,16 +1388,18 @@ body.sidebar-hidden .sidebar{
      <button class="panel-toggle" type="button" aria-expanded="true" aria-label="Collapse filter panel">−</button>
     </div>
     <div class="panel-body">
-     <div class="report-intro"><div><strong>Branch Performance Report</strong><small>Last 7 Years</small></div>
+     <div class="report-intro"><div><strong>Branch Performance Report</strong><small id="reportPeriod">Last 7 Years</small></div>
       <button class="btn btn-print" id="printBtn" type="button">Print Report</button></div>
      <form id="reportForm" novalidate>
       <div class="filters performance-filters">
-       <div class="field"><label>Organization <span class="required">*</span></label>
-        <div class="multi" data-key="organization"><button class="multi-button" type="button"><span class="multi-label">Select Organization</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div>
-        <span class="error" data-error="organization">Select an organization.</span></div>
+       <div class="field"><label for="branchMentor">Branch Mentor</label>
+        <select class="mentor-select" id="branchMentor"><option value="all">All</option><option value="mentorWise">MentorWise</option></select></div>
        <div class="field"><label>Branch <span class="required">*</span></label>
         <div class="multi" data-key="branch"><button class="multi-button" type="button"><span class="multi-label">Select Branch</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div>
         <span class="error" data-error="branch">Select at least one branch.</span></div>
+       <div class="field"><label>Organization <span class="required">*</span></label>
+        <div class="multi" data-key="organization"><button class="multi-button" type="button"><span class="multi-label">All</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div>
+        <span class="error" data-error="organization">Select an organization.</span></div>
         <div class="field"><label>Program Type</label>
          <div class="multi" data-key="programType"><button class="multi-button" type="button"><span class="multi-label">Paid</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div></div>
         <div class="field"><label>Class</label>
@@ -1395,9 +1407,14 @@ body.sidebar-hidden .sidebar{
        <div class="field"><label>Program <span class="required">*</span></label>
         <div class="multi" data-key="program"><button class="multi-button" type="button"><span class="multi-label">Select Program</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div>
         <span class="error" data-error="program">Select at least one program.</span></div>
-       <div class="field view-field"><button class="btn btn-primary" type="submit">View</button></div>
+       <div class="field"><label>Year <span class="required">*</span></label>
+        <div class="multi" data-key="years"><button class="multi-button" type="button" aria-label="Year selection"><span class="multi-label">Last 7 Years</span><span class="chevron glyphicon glyphicon-chevron-down" aria-hidden="true"></span></button><div class="multi-menu"></div></div>
+        <span class="error" data-error="years" role="alert">Select at least two years.</span></div>
       </div>
-      <div class="form-actions" hidden></div>
+      <div class="form-actions">
+       <button class="btn btn-primary" type="submit">View</button>
+       <button class="btn btn-primary" id="exportBtn" type="button" hidden disabled>Export</button>
+      </div>
      </form>
     </div>
    </section>
@@ -1418,11 +1435,16 @@ body.sidebar-hidden .sidebar{
   <div class="page-changes-body" id="pageChangesContent">
     <p><strong>Student &gt; Branch Performance &gt; Branch Performance Report মেনুতে প্রস্তাবিত আপডেট:</strong></p>
     <ol>
+     <li><strong>এক Branch-এ একাধিক Organization</strong> — ফিল্টারে প্রথমে Branch Mentor, তারপর Branch ও Organization থাকবে। শুরুতে Branch খালি থাকবে এবং সব Organization ও উপলব্ধ Program নির্বাচিত থাকবে। Branch ফিল্টারে একাধিক Branch বা Select all বেছে নেওয়া যাবে। একই Branch-এর নির্বাচিত Organization-গুলোর Program এক টেবিলে থাকবে।</li>
      <li><strong>মেনুর নাম</strong> — Performance Report-এর নাম বদলে Branch Performance Report হবে।</li>
      <li><strong>Program Type</strong> — Branch-এর পরে All, Paid ও UnPaid ফিল্টার যোগ হবে। ডিফল্টভাবে Paid নির্বাচিত থাকবে।</li>
      <li><strong>Class</strong> — Program Type-এর পরে Class ফিল্টার থাকবে। এতে আলাদা All অপশন থাকবে না; শুরুতে Select all চেক করা থাকবে। নির্বাচিত Class অনুযায়ী Program তালিকা ও রিপোর্ট বদলাবে।</li>
-     <li><strong>Year header</strong> — প্রতিটি Program-এর জন্য Year row পুনরাবৃত্তি না করে, প্রতি Branch-এর টেবিলে একটি Year header দেখাতে হবে।</li>
+     <li><strong>Year header</strong> — প্রতি Branch-এর টেবিলে একটি Year header থাকবে। কোনো Program শুরুর আগে, বন্ধ হওয়ার পরে বা অন্য কোনো বছরে ডাটা না থাকলে সেই ঘরে ড্যাশ থাকবে।</li>
      <li><strong>Total</strong> — প্রতি Branch-এর Year header-এর ঠিক নিচে নির্বাচিত Program-গুলোর বছরভিত্তিক যোগফল দেখাতে হবে।</li>
+     <li><strong>View ও Export</strong> — ফিল্টারের নিচে মাঝখানে View থাকবে। রিপোর্টে ডাটা আসার পর ফিল্টার প্যানেল আবার খুললে View-এর পাশে Export দেখা যাবে। সেখান থেকে রিপোর্ট CSV-তে ডাউনলোড করা যাবে।</li>
+     <li><strong>বছর নির্বাচন</strong> — ডিফল্টে সর্বশেষ সাত বছর নির্বাচিত থাকবে। ওই সাতটি থেকে কমপক্ষে দুইটি বছর বেছে রিপোর্ট দেখা যাবে।</li>
+     <li><strong>বছরভিত্তিক শতকরা পরিবর্তন</strong> — প্রথমটি ছাড়া প্রতিটি নির্বাচিত বছরের পাশে Change (%) দেখাবে। প্রতিটি Program ও Branch Total-এর জন্য আগের প্রদর্শিত বছরের তুলনায় কত শতাংশ বেড়েছে বা কমেছে, তা দেখা যাবে। তুলনা সম্ভব না হলে ড্যাশ থাকবে।</li>
+     <li><strong>Branch Mentor</strong> — Admission Summary Report-এর মতো All, MentorWise বা নির্দিষ্ট Mentor বাছাই করা যাবে। MentorWise-এ নির্বাচিত Branch-গুলো Mentor অনুযায়ী গ্রুপ হবে।</li>
      <li><strong>টেবিলের পাঠযোগ্যতা</strong> — Program সারি সাদা ও হালকা ধূসর থাকবে। প্রতিটি Program-এর সর্বোচ্চ সংখ্যার ঘর হালকা সবুজ পটভূমি ও গাঢ় লেখায় হাইলাইট হবে।</li>
     </ol>
    </div>
@@ -1452,11 +1474,45 @@ const ORG_ORDER = ['UDVASH','UNMESH','ONLINE CARE','UTTORON'];
   programType:{items:['All','Paid','UnPaid'],defaultValue:'Paid'},
   class:{items:['Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Model Test','Admission','Graduate','Undergrad'],defaultValue:'Select all'}
  };
+const MENTOR_BRANCHES = {"6 - Md. Asaduzzaman (Lebu)": ["Bakshibazar", "Bosila", "Farmgate", "Jigatola", "Lalbagh", "Mohammadpur", "New Market", "Science Lab"], "25 - Uzzal Kumar Haldar (Uzzal)": ["Alamdanga", "Chuadanga", "Donia", "Jatrabari", "Jhenaidah", "Keraniganj", "Khulna Boyra Bazar", "Khulna Shantidham Mor", "Konapara", "Kushtia", "Laxmibazar", "Meherpur", "Motijheel", "Narayanganj", "Satkhira", "Uttara Diabari"], "65 - Md. Rafiqul Islam (Robi)": ["Bagerhat", "Barguna", "Barishal", "Bhola", "Charfasson", "Faridpur", "Gopalganj", "Jashore", "Jhalakathi", "Madaripur", "Madhukhali", "Magura", "Narail", "Patuakhali", "Pirojpur", "Rajbari", "Shariatpur"], "68 - Md. Masudur Rahman (Masud)": ["Cantonment", "Manikganj", "Mirpur 1", "Mirpur 2", "Pallabi", "Rupnagar", "Savar", "Savar Palli Bidyut", "Tongi", "Uttara Azampur", "Uttara House Building"], "77 - Md Samiul Islam (Samiul)": ["Birganj", "Dinajpur", "Gaibandha", "Gobindaganj", "Kurigram", "Lalmonirhat", "Nageshwari", "Nilphamari", "Panchagarh", "Pirganj Rangpur", "Pirganj Thakurgaon", "Rangpur Khamar Mor", "Rangpur Medical Mor", "Saidpur", "Thakurgaon", "Ulipur"], "83 - Sakhawat Hossen (Sakhawat )": ["Bajitpur", "Bhairab", "Bhaluka", "Gafargaon", "Gazipur", "Ghatail", "Jamalpur", "Kishoreganj", "Konabari", "Madhupur", "Muktagacha", "Mymensingh", "Mymensingh KB", "Netrokona", "Sakhipur", "Sarishabari", "Sherpur", "Tangail", "Trishal"], "103 - Nur Mohammad (Nur)": ["Badda", "Banasree", "Basabo", "Khilgaon", "Malibagh", "Monohardi", "Munshiganj", "Narsingdi", "Shantinagar"], "449 - Md. Asaduzzaman (Rontu)": ["Brahmanbaria", "Chandpur", "Cumilla", "Cumilla Cantonment", "Cumilla Tomsom Bridge", "Feni", "Habiganj", "Haziganj", "Laksam", "Lakshmipur", "Moulvibazar", "Noakhali", "Sunamganj", "Sylhet Chowhatta", "Sylhet Tilagor"], "499 - Md. Anayetul Islam (Anayet)": ["Belkuchi", "Bera", "Bogura", "Bogura College Road", "Bogura Sherpur", "Chapainawabganj", "Ishwardi", "Joypurhat", "Naogaon", "Natore", "Pabna", "Rajshahi Kadirganj", "Rajshahi Vodra Mor", "Sirajganj", "Ullapara"], "581 - Sana Ullah (Sana)": ["Bandarban", "Chakaria", "Chawkbazar", "Cox's Bazar", "Halishahar", "Khagrachari", "Oxygen", "Patenga", "Patiya", "Rangamati"]};
+const BRANCHES_BY_SHORT_NAME = new Map();
+BRANCHES.forEach(function(branch){
+ const name=branch.short.trim();
+ if(!BRANCHES_BY_SHORT_NAME.has(name))BRANCHES_BY_SHORT_NAME.set(name,[]);
+ BRANCHES_BY_SHORT_NAME.get(name).push(branch);
+});
+const BRANCH_OPTIONS=Array.from(BRANCHES_BY_SHORT_NAME.keys());
+const currentYear = new Date().getFullYear();
+const REPORT_YEARS = Array.from({length:7}, function(_, index){return String(currentYear-6+index);});
+const mentorSelect = document.getElementById('branchMentor');
+const exportButton = document.getElementById('exportBtn');
+const mentorByBranch = new Map();
+Object.entries(MENTOR_BRANCHES).forEach(function(entry){
+ entry[1].forEach(function(branch){mentorByBranch.set(branch.trim().toLowerCase(),entry[0]);});
+});
+function branchMentor(branch){
+ return mentorByBranch.get(branch.short.trim().toLowerCase());
+}
+function rebuildMentors(){
+ const previous = mentorSelect.value;
+ const available = new Set(BRANCHES.map(branchMentor));
+ mentorSelect.length=2;
+ Object.keys(MENTOR_BRANCHES).filter(function(mentor){return available.has(mentor);}).forEach(function(mentor){
+  mentorSelect.add(new Option(mentor,mentor));
+ });
+ mentorSelect.value=Array.from(mentorSelect.options).some(function(option){return option.value===previous;})?previous:'all';
+}
+function invalidateReport(){
+ document.getElementById('reportPanel').hidden=true;
+ exportButton.disabled=true;
+ exportButton.hidden=true;
+}
 var toastTimer;
  function cascadeMulti(key,changed){
-  document.getElementById('reportPanel').hidden=true;
+  invalidateReport();
+ if(key==='years')document.querySelector('[data-error="years"]').style.display='none';
  if(key==='organization'){
-  rebuildBranches();rebuildPrograms();
+  rebuildPrograms();
  }
   if(key==='programType'){
    var multi=document.querySelector('[data-key="'+key+'"]');
@@ -1476,23 +1532,49 @@ var toastTimer;
   }
   if(key==='class')rebuildPrograms();
 }
-function rebuildBranches(){
- var orgs=selectedValues('organization');
- var options=BRANCHES.filter(function(b){return orgs.indexOf(b.org)!==-1;}).map(function(b){return b.label;});
- var previous=selectedValues('branch').filter(function(v){return options.indexOf(v)!==-1;});
- setMulti('branch',options,previous.length?previous:options);
-}
 function rebuildPrograms(){
- var options=matchingPrograms().map(function(p){return p.name;});
- var previous=selectedValues('program').filter(function(v){return options.indexOf(v)!==-1;});
- setMulti('program',options,previous);
+ const filter=document.querySelector('[data-key="program"]');
+ const selectAll=filter.querySelector('.all-toggle')?.checked||!filter.querySelector('input[data-item]');
+ const options=matchingPrograms().map(function(program){return program.name;});
+ const previous=selectedValues('program').filter(function(name){return options.includes(name);});
+ setMulti('program',options,selectAll?options:previous);
+}
+// This report uses a short demo program list and retains the source order.
+const EXCLUDED_DEMO_PROGRAM_CODES = {
+ UDVASH: new Set([
+  "HSC BESP", "8 BEFC", "HSFP", "HSC BC", "HSC ICTP", "9-10 BEFC",
+  "12 APO NEW", "Class 12 APO", "10 APO NEW", "9 APO NEW", "VQBS + FMT", "GCP",
+  "ECP", "SSC ABP", "9 APO", "10 APO", "8 APO", "8 AP",
+  "HSC ABP", "SSC RMTP", "HSC MTSCP", "HSC SPP", "SSC SPP", "1st Year RQSMT",
+  "11 AP New", "11 AP New 08 Nov", "SSC RMT NEW", "HSC RMT NEW", "EQBS + FMT", "ECP (Last Batch)",
+  "E+B 11 Nov", "E+B", "DU_KA CP", "VCP", "KA + GHA 12 Nov", "KA + GHA",
+  "JSC MT", "HSC IMS", "CVSP", "EPEP", "HSC MMS", "HSC ICT OP",
+  "VIII Cadet", "IX Cadet", "X Cadet", "XI Cadet", "XII Cadet", "Cadet HSC MT"
+ ]),
+ UNMESH: new Set([
+  "SP 'GHA'", "MQBS + FMT", "MCP", "M+VM 10 Nov", "M+VM", "DU_GHA CP", "BSP", "ZSP"
+ ]),
+ "ONLINE CARE": new Set([
+  "HSC FRC & Pre-Ad", "9-10 BEFCO", "8 BEFCO", "HSFPO", "HSC CC",
+  "SSC MCQ BP", "HSC SPO", "SSC SPO", "Cadet SSC MT", "Cadet HSC Model Test"
+ ]),
+ UTTORON: new Set(["GN BCS", "BCS CP", "BCS AP"])
+};
+function eligiblePrograms(){
+ const organizations=selectedValues('organization');
+ const types=selectedValues('programType');
+ return PROGRAMS.filter(function(program){
+  if(EXCLUDED_DEMO_PROGRAM_CODES[program.org]?.has(program.short))return false;
+  const type=program.type==='Free'?'UnPaid':program.type;
+  return organizations.includes(program.org)&&(types.includes('All')||types.includes(type))&&classSelectionMatches(program.name);
+ });
 }
 function matchingPrograms(){
- var orgs=selectedValues('organization');
-  var types=selectedValues('programType');
- var seen={};
-  return PROGRAMS.filter(function(p){return orgs.indexOf(p.org)!==-1&&(types.indexOf('All')!==-1||types.indexOf(p.type==='Free'?'UnPaid':p.type)!==-1)&&classSelectionMatches(p.name);}).filter(function(p){
-  if(seen[p.name])return false;seen[p.name]=true;return true;
+ const seen=new Set();
+ return eligiblePrograms().filter(function(program){
+  if(seen.has(program.name))return false;
+  seen.add(program.name);
+  return true;
  });
 }
  function classSelectionMatches(programName){
@@ -1541,6 +1623,7 @@ function updateMultiLabel(key){
   program:'All',
   session:'All',
   branch:'All',
+  years:'Last 7 Years',
   paymentMethod:'All',
   campus:'All',
   userBranch:'All',
@@ -1554,6 +1637,7 @@ function updateMultiLabel(key){
   program:'Select Program',
   session:'Select Session',
   branch:'Select Branch',
+  years:'Select Years',
   paymentMethod:'Select Payment Method',
   campus:'Select Campus',
   userBranch:'Select User Branch',
@@ -1693,13 +1777,29 @@ function placeMultiMenu(multi){
 
 function validate(){
  var okay=true;
- ['organization','branch','program'].forEach(function(key){
+ ['organization','branch','program','years'].forEach(function(key){
   var error=document.querySelector('[data-error="'+key+'"]');
-  var missing=!selectedValues(key).length;
+  var missing=selectedValues(key).length<(key==='years'?2:1);
   error.style.display=missing?'block':'none';
   if(missing)okay=false;
  });
  return okay;
+}
+// Sample reporting periods for this draft. These are not production dates.
+const DEMO_PROGRAM_PERIODS = {
+ 'UDVASH': {
+  'CAP': {start:2023},
+  'Class 10 BE': {start:2023},
+  'SSC MT': {end:2025},
+  'Class 9 BE': {end:2025}
+ },
+ 'UNMESH': {
+  '2nd MAP': {start:2025,end:2025}
+ }
+};
+function hasDemoProgramData(program,year){
+ const period=DEMO_PROGRAM_PERIODS[program.org]?.[program.short];
+ return !period||((period.start===undefined||year>=period.start)&&(period.end===undefined||year<=period.end));
 }
 function demoValue(branchIndex,programIndex,year){
  var age=(new Date().getFullYear()-year);
@@ -1710,47 +1810,177 @@ function programDisplay(p){return p.name+' ('+p.short+')';}
 function availableForBranch(program,branch){
  return program.org===branch.org&&(branch.org!=='UNMESH'||program.name!=='Medical Admission Program'&&program.name!=='2nd Time Medical Admission Program'||(branch.available||[]).indexOf(program.name)!==-1);
 }
+function appendComparison(row, earlier, later){
+ const cell=row.insertCell();
+ if(earlier===null||later===null||earlier===0){
+  cell.textContent='—';
+  cell.className='no-data';
+  return;
+ }
+ const percent=Math.round((later-earlier)*10000/earlier)/100;
+ cell.textContent=(percent>0?'+':'')+percent.toFixed(2)+'%';
+}
+function exportReport(){
+ if(exportButton.disabled)return;
+ const tables=Array.from(document.querySelectorAll('#reportBody .performance-table'));
+ const records=[['Mentor','Branch','Organization Branch'].concat(Array.from(tables[0].tHead.rows[0].cells,function(cell){
+  return cell.dataset.exportLabel||cell.textContent;
+ }))];
+ tables.forEach(function(table){
+  const branch=table.closest('.branch-block');
+  Array.from(table.tBodies[0].rows).forEach(function(row){
+   records.push([branch.dataset.mentor,branch.dataset.branchName,row.dataset.branchIdentity||'']
+    .concat(Array.from(row.cells,function(cell){return cell.textContent;})));
+  });
+ });
+ const csv=records.map(function(record){
+  return record.map(function(value){return '"'+String(value).replace(/"/g,'""')+'"';}).join(',');
+ }).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='branch-performance-report.csv';
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
 function renderReport(){
  if(!validate())return;
  var orgs=selectedValues('organization');
  var branches=selectedValues('branch');
- var programs=selectedValues('program');
-  var types=selectedValues('programType');
-  var validPrograms=PROGRAMS.filter(function(p){return orgs.indexOf(p.org)!==-1&&programs.indexOf(p.name)!==-1&&(types.indexOf('All')!==-1||types.indexOf(p.type==='Free'?'UnPaid':p.type)!==-1)&&classSelectionMatches(p.name);});
- var rows=BRANCHES.filter(function(b){return orgs.indexOf(b.org)!==-1&&branches.indexOf(b.label)!==-1;}).filter(function(b){return validPrograms.some(function(p){return availableForBranch(p,b);});});
+ const programOrder=new Map(selectedValues('program').map(function(name,index){return [name,index];}));
+ const validPrograms=eligiblePrograms().filter(function(program){return programOrder.has(program.name);});
+ let rows=BRANCH_OPTIONS.filter(function(name){return branches.includes(name);});
  var body=document.getElementById('reportBody');body.replaceChildren();
- var endYear=new Date().getFullYear();
- var firstYear=endYear-6;
- rows.forEach(function(branch,index){
-  var section=document.createElement('section');section.className='branch-block';
-  var name=document.createElement('div');name.className='branch-name';name.textContent=(orgs.length===1?branch.short:branch.label)+' Branch';section.appendChild(name);
+ const years=selectedValues('years').map(Number).sort(function(a,b){return a-b;});
+ const mentorMode=mentorSelect.value;
+ const grouping=mentorMode==='mentorWise';
+ if(mentorMode!=='all'&&!grouping){
+  rows=rows.filter(function(name){return branchMentor(BRANCHES_BY_SHORT_NAME.get(name)[0])===mentorMode;});
+ }
+ document.getElementById('reportPeriod').textContent=years.length===7?'Last 7 Years':years.join(', ');
+ const groups=new Map();
+ let hasReportData=false;
+ rows.forEach(function(shortName){
+  const sources=BRANCHES_BY_SHORT_NAME.get(shortName);
+  const mentor=branchMentor(sources[0]);
+  let container=body;
+  if(grouping){
+   const label=mentor||'Unassigned Mentor';
+   if(!groups.has(label)){
+    const group=document.createElement('section');
+    group.className='mentor-report-group';
+    const heading=document.createElement('h3');
+    heading.textContent=label;
+    group.appendChild(heading);
+    body.appendChild(group);
+    groups.set(label,group);
+   }
+   container=groups.get(label);
+  }
+  var section=document.createElement('section');section.className='branch-block';section.dataset.mentor=mentor||'';section.dataset.branchName=shortName;
+  var name=document.createElement('div');name.className='branch-name';name.textContent=shortName+' Branch';section.appendChild(name);
+  const branchByOrganization=new Map(sources.map(function(branch){return [branch.org,branch];}));
+  const branchPrograms=validPrograms
+   .map(function(program){
+    return {branch:branchByOrganization.get(program.org),program:program};
+   }).sort(function(a,b){
+    return programOrder.get(a.program.name)-programOrder.get(b.program.name);
+   });
+  const represented=new Set();
+  if(!branchPrograms.length){
+   const empty=document.createElement('div');
+   empty.className='performance-empty';
+   empty.textContent='No matching program data for the selected organizations at this branch in the demo.';
+   section.appendChild(empty);
+   container.appendChild(section);
+   return;
+  }
   var wrap=document.createElement('div');wrap.className='performance-table-scroll';
   var table=document.createElement('table');table.className='performance-table';
-  var years=[];
-  for(var year=firstYear;year<=endYear;year++)years.push(year);
+  table.style.setProperty('--report-table-min-width',(285+72*(years.length*2-1))+'px');
   var header=table.createTHead().insertRow();
   var programHead=document.createElement('th');programHead.scope='col';programHead.textContent='Program';header.appendChild(programHead);
-  years.forEach(function(year){var cell=document.createElement('th');cell.scope='col';cell.textContent=year;header.appendChild(cell);});
+  const orgHead=document.createElement('th');
+  orgHead.scope='col';
+  orgHead.className='org-column';
+  orgHead.textContent='Organization';
+  header.appendChild(orgHead);
+  years.forEach(function(year,index){
+   const yearHead=document.createElement('th');
+   yearHead.scope='col';
+   yearHead.textContent=year;
+   header.appendChild(yearHead);
+   if(index===0)return;
+   const changeHead=document.createElement('th');
+   const comparison=year+' vs '+years[index-1];
+   changeHead.scope='col';
+   changeHead.textContent='Change (%)';
+   changeHead.title=comparison;
+   changeHead.setAttribute('aria-label','Change (%) '+comparison);
+   changeHead.dataset.exportLabel='Change (%) '+comparison;
+   header.appendChild(changeHead);
+  });
   var tableBody=table.createTBody();
   var totals=years.map(function(){return 0;});
   var yearCounts=years.map(function(){return 0;});
   var totalRow=tableBody.insertRow();totalRow.className='total-row';
   var totalHead=document.createElement('th');totalHead.scope='row';totalHead.textContent='Total';totalRow.appendChild(totalHead);
-  validPrograms.filter(function(program){return availableForBranch(program,branch);}).forEach(function(program,programIndex){
-   var activeYears=program.name==='2nd Time Medical Admission Program'?[2025]:years;
-   var values=years.map(function(year){return activeYears.indexOf(year)!==-1?demoValue(BRANCHES.indexOf(branch),PROGRAMS.indexOf(program),year):null;});
+  totalRow.insertCell();
+  branchPrograms.forEach(function(entry,programIndex){
+   const branch=entry.branch;
+   const program=entry.program;
+   const hasBranchData=branch&&availableForBranch(program,branch);
+   const branchIndex=BRANCHES.indexOf(branch);
+   const sourceProgramIndex=PROGRAMS.indexOf(program);
+   const values=years.map(function(year){
+    return hasBranchData&&hasDemoProgramData(program,year)?demoValue(branchIndex,sourceProgramIndex,year):null;
+   });
    var present=values.filter(function(value){return value!==null;});
+   if(present.length){
+    represented.add(program.org);
+    hasReportData=true;
+   }
    var top=present.length?Math.max.apply(null,present):-1;
    var row=tableBody.insertRow();
    row.className='program-row '+(programIndex%2?'row-striped':'row-plain');
    var title=document.createElement('th');title.scope='row';title.textContent=programDisplay(program);row.appendChild(title);
-   values.forEach(function(value,yearIndex){var cell=row.insertCell();cell.textContent=value===null?'—':value;if(value===null)cell.className='no-data';else{totals[yearIndex]+=value;yearCounts[yearIndex]++;if(value===top)cell.className='best';}});
+   row.dataset.branchIdentity=branch?.name||'';
+   row.insertCell().textContent=program.org;
+   values.forEach(function(value,yearIndex){
+    const cell=row.insertCell();
+    cell.textContent=value===null?'—':value;
+    if(value===null){
+     cell.className='no-data';
+    }else{
+     totals[yearIndex]+=value;
+     yearCounts[yearIndex]++;
+     if(value===top)cell.className='best';
+    }
+    if(yearIndex>0)appendComparison(row,values[yearIndex-1],value);
+   });
   });
-  totals.forEach(function(total,yearIndex){var cell=totalRow.insertCell();cell.textContent=yearCounts[yearIndex]?total:'—';});
-  wrap.appendChild(table);section.appendChild(wrap);body.appendChild(section);
+  const totalValues=totals.map(function(total,index){return yearCounts[index]?total:null;});
+  totalValues.forEach(function(total,index){
+   totalRow.insertCell().textContent=total===null?'—':total;
+   if(index>0)appendComparison(totalRow,totalValues[index-1],total);
+  });
+  wrap.appendChild(table);
+  section.appendChild(wrap);
+  const missing=orgs.filter(function(org){return !represented.has(org);});
+  if(missing.length){
+   const note=document.createElement('p');
+   note.className='branch-data-note';
+   note.textContent='No matching program data in this demo: '+missing.join(', ')+'.';
+   section.appendChild(note);
+  }
+  container.appendChild(section);
  });
  if(!rows.length){var empty=document.createElement('div');empty.className='performance-empty';empty.textContent='No matching branch data.';body.appendChild(empty);}
  document.getElementById('reportPanel').hidden=false;
+ exportButton.disabled=!hasReportData;
+ exportButton.hidden=!hasReportData;
  var filterPanel=document.getElementById('filterPanel');
  var filterToggle=filterPanel.querySelector('.panel-toggle');
  if(!filterPanel.querySelector('.panel-body').hidden)toggleBody(filterToggle);
@@ -1860,11 +2090,15 @@ document.querySelectorAll('[data-demo-message]').forEach(
  }
 );
 
-setMulti('organization',ORGS,[]);
-setMulti('branch',[],[]);
+setMulti('organization',ORGS,ORGS);
+setMulti('branch',BRANCH_OPTIONS,[]);
+rebuildMentors();
  setMulti('programType',MULTI_META.programType.items,MULTI_META.programType.defaultValue);
  setMulti('class',MULTI_META.class.items,MULTI_META.class.defaultValue);
-setMulti('program',[],[]);
+rebuildPrograms();
+setMulti('years',REPORT_YEARS,REPORT_YEARS);
+mentorSelect.addEventListener('change',invalidateReport);
+exportButton.addEventListener('click',exportReport);
 if(window.matchMedia('(max-width:1000px)').matches)document.body.classList.add('sidebar-hidden');
 document.querySelectorAll('.multi-button').forEach(function(button){button.addEventListener('click',function(event){
  event.stopPropagation();var multi=button.closest('.multi');var willOpen=!multi.classList.contains('open');closeMultis(multi);multi.classList.toggle('open',willOpen);if(willOpen)placeMultiMenu(multi);
@@ -1881,11 +2115,21 @@ document.getElementById('sidebarToggle').addEventListener('click',function(){doc
 document.getElementById('pageChangesBtn').addEventListener('click',function(event){event.preventDefault();document.getElementById('pageChangesModal').classList.add('open');});
 document.getElementById('pageChangesModal').addEventListener('click',function(event){if(event.target===this)closePageChanges();});
 document.getElementById('messageModal').addEventListener('click',function(event){if(event.target===this)this.classList.remove('open');});
-document.addEventListener('click',function(event){var link=event.target.closest('a');if(!link)return;if(link.classList.contains('demo-badge'))return;var href=link.getAttribute('href')||'';var local=href==='#'||href.indexOf('javascript:')===0;var current=href==='./';if(!local&&!current)event.preventDefault();},true);
+document.addEventListener('click',function(event){var link=event.target.closest('a');if(!link)return;if(link.classList.contains('demo-badge')||link.hasAttribute('download')&&link.protocol==='blob:')return;var href=link.getAttribute('href')||'';var local=href==='#'||href.indexOf('javascript:')===0;var current=href==='./';if(!local&&!current)event.preventDefault();},true);
 document.addEventListener('submit',function(event){if(event.target.id!=='reportForm')event.preventDefault();},true);
 var previewState=new URLSearchParams(location.search).get('preview');
 if(previewState==='report'){
+ setMulti('branch',BRANCH_OPTIONS,BRANCH_OPTIONS);
  setMulti('organization',ORGS,['UNMESH']);cascadeMulti('organization');setMulti('program',matchingPrograms().map(function(p){return p.name;}),['Medical Admission Program','2nd Time Medical Admission Program']);renderReport();
+}
+if(previewState==='combined'){
+ setMulti('organization',ORGS,['UDVASH','UNMESH','ONLINE CARE']);
+ cascadeMulti('organization');
+ setMulti('branch',BRANCH_OPTIONS,['Badda']);
+ setMulti('program',matchingPrograms().map(function(program){return program.name;}),[
+  'Medical Admission Program','Medical Admission Program (Online)','Engineering Admission Program','College Admission Program'
+ ]);
+ renderReport();
 }
 if(previewState==='branch')document.querySelector('[data-key="branch"] .multi-button').click();
 })();
